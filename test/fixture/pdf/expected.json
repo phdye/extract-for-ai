@@ -1,0 +1,53 @@
+{
+  "degraded": {
+    "pages": 1,
+    "scan_words": [
+      "procedure",
+      "business"
+    ]
+  },
+  "drawn-scan": {
+    "heading": "Nightly shipping process",
+    "labels": [
+      "Ingest",
+      "Validate",
+      "Post",
+      "Reconcile",
+      "Report"
+    ],
+    "pages": 1
+  },
+  "huge": {
+    "drawn_pages": [
+      1
+    ],
+    "pages": 1
+  },
+  "pixels": {
+    "caption": "Figure 1: Nightly shipping flow",
+    "drawn_pages": [
+      2
+    ],
+    "figures": 1,
+    "labels": [
+      "Ingest",
+      "Validate",
+      "Post",
+      "Reconcile",
+      "Report"
+    ],
+    "pages": 4,
+    "photo_page": 4,
+    "scan_page": 3,
+    "scan_words": [
+      "procedure",
+      "business",
+      "queue"
+    ],
+    "text_pages": [
+      1,
+      2,
+      4
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+# The tools run as subprocesses, so a figure measured from pytest alone
+# would be a figure about the suite rather than about the code.
+[run]
+branch = True
+parallel = True
+source = src/extract_for_ai
+
+[report]
+show_missing = True
+skip_covered = True
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:

@@ -1,0 +1,50 @@
+#!/bin/bash
+#
+# Wrapper for extract-for-ai, the dispatcher.  Unlike the eight tools this
+# command needs no third-party library at all, so there is no virtualenv to
+# build here: it finds a Python 3.12 or newer and runs the module.
+#
+# What it does have to do is tell the dispatcher where the wrappers are.  In
+# a checkout each tool has a virtualenv of its own with its own pins, so
+# nothing can import two of them into one interpreter; the dispatcher's only
+# interface to a tool is the command line every other caller has, and the
+# command it runs is the wrapper sitting beside this one.
+#
+# Set only where the caller has not: a caller who named a directory of
+# wrappers meant it, and a wrapper that overwrites that takes it away
+# without saying so.
+
+set -o pipefail
+
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
+die() { printf '%s\n' "extract-for-ai: $*" >&2; exit 1; }
+
+find_python() {
+    local candidate
+    for candidate in "$EXTRACT_FOR_AI_PYTHON" \
+                     "/c/Program Files/Python313/python.exe" \
+                     /c/Python314/python.exe \
+                     python3 ; do
+        [ -n "$candidate" ] || continue
+        if "$candidate" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' \
+               >/dev/null 2>&1 ; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+python=$(find_python) \
+    || die "no Python 3.12+ found; set EXTRACT_FOR_AI_PYTHON to one"
+
+src=$(cd -- "$here/../src" && pwd)
+separator=:
+if command -v cygpath >/dev/null 2>&1 ; then
+    src=$(cygpath -w "$src")
+    separator=';'
+fi
+PYTHONPATH=$src${PYTHONPATH:+$separator$PYTHONPATH} \
+EXTRACT_FOR_AI_WRAPPERS=${EXTRACT_FOR_AI_WRAPPERS:-$here} \
+    exec "$python" -m extract_for_ai.dispatch "$@"

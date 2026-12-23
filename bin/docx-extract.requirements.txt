@@ -1,0 +1,4 @@
+# Pinned so a reseeded venv reproduces.  Bump deliberately; the wrapper
+# rebuilds the venv whenever this file differs from its stamp.
+python-docx==1.1.2
+olefile==0.47

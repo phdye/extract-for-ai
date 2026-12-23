@@ -1,0 +1,14 @@
+script      dispatch-cost 1.0
+date        2026-09-17T20:01:02-04:00
+host        CYGWIN_NT-10.0-26200 3.6.10-1.x86_64 x86_64
+python      3.13.2
+checkout    (pre-publication history)
+documents   12 copies of test/fixture/pdf/pixels.pdf
+
+start_only      1693 ms for 12 processes that print a version
+one_per_process 7150 ms, 0 failed
+one_process     1910 ms, exit 0
+
+verdict both_arms_wrote_every_tree=yes   (12 and 12 of 12)
+verdict batching_saves=more-than-a-fifth   (5240 ms of 7150)
+verdict process_start_share=more-than-a-fifth   (1693 ms of 7150)

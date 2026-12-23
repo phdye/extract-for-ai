@@ -1,0 +1,8 @@
+# Pinned so a reseeded venv reproduces.  Bump deliberately; the wrapper
+# rebuilds the venv whenever this file differs from its stamp.
+#
+# Pillow is the only library.  Everything else this tool needs -- ffmpeg,
+# Tesseract, whisper.cpp, the sherpa-onnx diarizer -- is a program found on
+# PATH, because the models' Python wheels do not exist for every
+# interpreter the wrapper may choose.
+pillow==11.0.0

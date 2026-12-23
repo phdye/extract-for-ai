@@ -1,0 +1,115 @@
+name: suite
+
+# CI is not a substitute for the designated host.  Every gate is met there
+# as well, with the run logged.  What CI adds is the thing one host cannot
+# give: a second platform and a second interpreter, which is where the two
+# defects of 2026-09-09 were found -- one of them a silent skip of 55 cases
+# that had been reporting success.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: suite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    name: ${{ matrix.os }} · python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install LibreOffice
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice
+
+      # The screencast cases run the programs that tool runs, with the
+      # smallest weights.  CI fetches them; the tool never does.
+      - name: Install the screencast converters and weights
+        shell: bash
+        run: bash .github/workflows/screencast-deps.sh
+
+      # pyodbc needs an Access driver that exists only on Windows, and
+      # accdb-extract's own cases skip with a reason where it is absent.
+      # Installing the extra on Linux would build pyodbc from source for a
+      # tool that cannot run there.
+      - name: Install the distribution
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          if [ "$RUNNER_OS" = "Windows" ]; then
+              python -m pip install ".[all]"
+          else
+              python -m pip install ".[pdf,docx,pptx,xlsx,msg,screencast]"
+          fi
+          python -m pip install -r test/suite.requirements.txt pytest coverage
+
+      # D25: a cold checkout's requirements files are newer than any venv
+      # stamp, so the first wrapper invocation reseeds and pip's self-upgrade
+      # wants the network.  Warming them here means a later failure is about
+      # the code.
+      - name: Warm the wrappers
+        shell: bash
+        run: |
+          for tool in pdf docx pptx xlsx msg accdb screencast; do
+              bash "bin/$tool-extract" --version || true
+          done
+
+      - name: Run the suite
+        shell: bash
+        run: python -m pytest test -q
+
+  coverage:
+    name: branch coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install LibreOffice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice
+      - name: Install the screencast converters and weights
+        shell: bash
+        run: bash .github/workflows/screencast-deps.sh
+      - name: Install the distribution
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install ".[pdf,docx,pptx,xlsx,msg,screencast]"
+          python -m pip install -r test/suite.requirements.txt pytest coverage
+      - name: Warm the wrappers
+        run: |
+          for tool in pdf docx pptx xlsx msg accdb screencast; do
+              bash "bin/$tool-extract" --version || true
+          done
+      # The tools run as subprocesses, so coverage is collected through
+      # COVERAGE_PROCESS_START rather than by measuring pytest alone.  A
+      # figure that measured only the suite's own module would be a figure
+      # about the suite.
+      - name: Measure
+        env:
+          COVERAGE_PROCESS_START: ${{ github.workspace }}/.coveragerc
+        run: |
+          python -m coverage run --branch -m pytest test -q || true
+          python -m coverage combine || true
+          python -m coverage report --show-missing --skip-covered

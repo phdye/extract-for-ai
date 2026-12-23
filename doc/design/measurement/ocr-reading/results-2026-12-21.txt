@@ -1,0 +1,83 @@
+script      ocr-reading 1.3
+date        2026-12-21T08:03:06-05:00
+host        CYGWIN_NT-10.0-26300 3.6.10-1.x86_64 x86_64
+tesseract   tesseract v5.4.0.20240606
+ffmpeg      ffmpeg version 9.1-full_build-www.gyan.dev
+python      3.13.17 pillow 11.0.0
+models      fast 7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2 best 8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba standard daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047 
+material  24 stills, 30 video frames each
+
+== Q1 model set, Q2 scale: mean CER (percent), clean / video
+  fast             1  3.76/ 4.25  2  1.67/ 2.20  3  1.88/ 2.33  4  1.87/ 2.46  auto  1.98/ 2.49
+  best             1  5.15/ 5.75  2  1.84/ 2.35  3  1.99/ 2.39  4  1.89/ 2.50  auto  1.99/ 2.50
+  standard         1  5.04/ 5.77  2  1.71/ 2.31  3  1.96/ 2.38  4  1.81/ 2.41  auto  1.90/ 2.43
+  standard-legacy  1 43.68/45.22  2  4.87/ 5.39  3  3.06/ 3.88  4  3.15/ 3.62  auto  3.14/ 3.66
+verdict q1_model=tie:best,fast,standard
+  context: best-scale CER by model fast 1.93%, standard 2.01%, best 2.09%, standard-legacy 3.38%
+verdict q1_fast_vs_best=tie
+verdict q2_scale_fast=tie
+  context: fast best fixed scale 2 at 1.93%, auto 2.23%, present default 2 at 1.93%
+verdict q2_scale_best=tie
+  context: best best fixed scale 2 at 2.09%, auto 2.24%, present default 2 at 2.09%
+
+== Q3 does word confidence track error (lines at scale 2)
+verdict q3_confidence=tracks
+  context: spearman 0.64 over 2304 lines; mean (100-conf) 30.4 on lines over 10% CER (260), 9.5 on lines at or under 2% (1534)
+  context: floor 70 catches 107 of 260 bad lines, flags 33 of 1534 good
+  context: floor 80 catches 187 of 260 bad lines, flags 105 of 1534 good
+  context: floor 90 catches 255 of 260 bad lines, flags 485 of 1534 good
+
+== Q5 which frame: mean CER (percent) on compressed video
+verdict q5_frame_fast=tie:middle,sharpest,vote5,vote9
+  context: vote5 2.18%, vote9 2.19%, middle 2.20%, sharpest 2.25%
+verdict q5_frame_best=tie:middle,sharpest,vote5,vote9
+  context: vote9 2.32%, middle 2.35%, vote5 2.35%, sharpest 2.43%
+
+== Q4 what 'read' means: share covered by words at conf >= 60
+  context: fast chart        dark  ink 0.02 region 0.012 words 3
+  context: fast chart        light ink 0.02 region 0.012 words 3
+  context: fast diagram      dark  ink 0.14 region 0.015 words 3
+  context: fast diagram      light ink 0.14 region 0.015 words 3
+  context: fast picture      dark  ink 0.01 region 0.010 words 6
+  context: fast picture      light ink 0.00 region 0.006 words 3
+  context: fast text-dense   dark  ink 1.00 region 0.099 words 99
+  context: fast text-dense   light ink 1.00 region 0.099 words 99
+  context: fast text-sparse  dark  ink 1.00 region 0.038 words 32
+  context: fast text-sparse  light ink 1.00 region 0.038 words 32
+  context: fast title-only   dark  ink 1.00 region 0.012 words 3
+  context: fast title-only   light ink 1.00 region 0.012 words 3
+verdict q4_ink_fast=separates
+  context: lowest text slide 0.999, highest other slide 0.140
+verdict q4_region_fast=overlaps
+  context: lowest text slide 0.012, highest other slide 0.015
+  context: best chart        dark  ink 0.02 region 0.012 words 3
+  context: best chart        light ink 0.02 region 0.012 words 3
+  context: best diagram      dark  ink 0.14 region 0.015 words 3
+  context: best diagram      light ink 0.14 region 0.015 words 3
+  context: best picture      dark  ink 0.01 region 0.010 words 9
+  context: best picture      light ink 0.01 region 0.010 words 8
+  context: best text-dense   dark  ink 1.00 region 0.099 words 99
+  context: best text-dense   light ink 1.00 region 0.099 words 99
+  context: best text-sparse  dark  ink 1.00 region 0.038 words 32
+  context: best text-sparse  light ink 1.00 region 0.038 words 32
+  context: best title-only   dark  ink 1.00 region 0.012 words 3
+  context: best title-only   light ink 1.00 region 0.012 words 3
+verdict q4_ink_best=separates
+  context: lowest text slide 0.999, highest other slide 0.140
+verdict q4_region_best=overlaps
+  context: lowest text slide 0.012, highest other slide 0.015
+
+== Q11 a diagram's labels: block pass (psm 6), sparse pass (psm 11), sparse over tiles
+verdict q11_fast_psm6=none
+  context: []
+verdict q11_fast_psm11=none
+  context: []
+verdict q11_fast_tiles=all
+  context: ['Ingest', 'Post', 'Reconcile', 'Report', 'Validate']
+verdict q11_best_psm6=none
+  context: []
+verdict q11_best_psm11=none
+  context: []
+verdict q11_best_tiles=all
+  context: ['Ingest', 'Post', 'Reconcile', 'Report', 'Validate']
+elapsed     313s

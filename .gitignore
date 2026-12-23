@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# Hypothesis keeps its example database here between runs.
+.hypothesis/
+
+# Build products.  They are derived and are rebuilt by `python -m build`.
+/dist/
+/build/
+*.egg-info/

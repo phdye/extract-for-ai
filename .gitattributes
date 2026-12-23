@@ -1,0 +1,26 @@
+# Line endings, pinned where it matters.
+#
+# Git for Windows installs with autocrlf=true, so a checkout on a Windows CI
+# runner rewrites LF to CRLF while the stored blobs stay clean. A bash script
+# rewritten that way fails with `bad interpreter`, naming a file that looks
+# perfectly correct in an editor -- an hour lost to something no diff shows.
+#
+# The six wrappers are the reason this file exists. They carry a #! line and
+# are executed by the suite and by users; nothing else here is run as a
+# script by a shell.
+
+*               text=auto
+
+bin/*-extract   text eol=lf
+*.py            text eol=lf
+*.txt           text eol=lf
+*.md            text eol=lf
+
+# Fixtures the suite builds and compares byte for byte. Normalization would
+# change a digest the manifest records, so these stay untouched.
+*.pdf           binary
+*.docx          binary
+*.pptx          binary
+*.xlsx          binary
+*.msg           binary
+*.accdb         binary

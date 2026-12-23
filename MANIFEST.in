@@ -1,0 +1,30 @@
+# What the sdist carries, as an allowlist.
+#
+# `prune` and `exclude` lines are a denylist, and a denylist ships whatever
+# nobody thought of.  The one thing this repository must never publish is the
+# untracked working-notes tree, and a rule that names it protects the sdist
+# only until somebody renames the tree.  So: start from nothing, add what
+# belongs.
+
+exclude *
+recursive-exclude * *
+
+include README.md
+include LICENSE
+include pyproject.toml
+include CHANGELOG.md
+include CONTRIBUTING.md
+include SECURITY.md
+
+recursive-include src/extract_for_ai *.py
+
+recursive-include test *.py
+include test/suite.requirements.txt
+include test/fixture/screencast/*.mp4
+include test/fixture/screencast/expected.json
+
+recursive-include doc/design *.md
+
+include bin/*-extract
+include bin/*.requirements.txt
+include .gitattributes

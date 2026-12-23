@@ -1,0 +1,11 @@
+# Pinned so a reseeded venv reproduces.  Bump deliberately; the wrapper
+# rebuilds the venv whenever this file differs from its stamp.
+pypdf==5.1.0
+# Image extraction needs a decoder.  Without it both libraries
+# drop every embedded image and say nothing, which is the whole
+# point of the gap rows: they made it visible.
+pillow==11.0.0
+# Renders the pages that draw vector content, and finds those drawings,
+# their bounds and the text inside them.  Chosen by measurement over
+# poppler's pdftoppm and pdfplumber: doc/design/measurement/pdf-pixels.md.
+pypdfium2==5.13.0

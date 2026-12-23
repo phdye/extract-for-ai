@@ -1,0 +1,51 @@
+script      crop-check 1.0
+date        2026-09-17T07:00:44-04:00
+host        CYGWIN_NT-10.0-26200 3.6.10-1.x86_64 x86_64
+tesseract   tesseract v5.4.0.20240606
+ffmpeg      ffmpeg version 9.0.1-full_build-www.gyan.dev
+python      3.13.2 pillow 11.0.0
+checkout    (pre-publication history)
+material  8 fixtures; treatments as the tool applies them; far is a gap of 0.25
+
+== Q14 treated read against whole-frame read, per state: coverage treated/whole, confidence treated/whole
+  agreed     state   1 cropped   word       0.998/0.998   96.2/ 96.2
+  agreed     state   2 cropped   word       0.997/0.997   96.2/ 96.1
+  agreed     state   3 cropped   word       0.998/0.998   96.2/ 96.1
+  agreed     state   4 cropped   word       0.998/0.998   96.1/ 96.0
+  agreed     state   5 cropped   word       0.997/0.997   96.2/ 96.1
+  agreed     state   6 cropped   word       0.997/0.998   96.2/ 96.1
+  agreed     state   7 cropped   word       0.998/0.998   96.1/ 96.1
+  agreed     state   8 cropped   word       0.998/0.998   96.2/ 96.1
+verdict  q14_agreed=none  (8 treated states, 0 far below whole, 6 at or above whole)
+  deck       state   1 cropped   powerpoint 0.288/0.317   96.2/ 95.2
+  deck       state   2 cropped   powerpoint 0.290/0.319   96.3/ 95.2
+  deck       state   3 cropped   powerpoint 0.301/0.328   96.2/ 95.2
+verdict  q14_deck=none  (3 treated states, 0 far below whole, 0 at or above whole)
+verdict  q14_diagram=none  (0 treated states, 0 far below whole, 0 at or above whole)
+  over       state   1 cropped   word       0.997/0.982   96.2/ 95.3
+  over       state   2 cropped   word       0.998/0.983   96.2/ 95.3
+  over       state   3 cropped   word       0.998/0.983   96.0/ 95.1
+  over       state   4 cropped   word       0.998/0.983   96.0/ 95.2
+  over       state   5 cropped   word       0.987/0.973   95.7/ 94.8
+  over       state   6 cropped   word       0.998/0.983   96.1/ 95.2
+  over       state   7 cropped   word       0.998/0.983   95.9/ 95.0
+  over       state   8 cropped   word       0.998/0.983   96.1/ 95.2
+  over       state   9 cropped   word       0.998/0.983   96.2/ 95.4
+verdict  q14_over=none  (9 treated states, 0 far below whole, 9 at or above whole)
+verdict  q14_redact=none  (0 treated states, 0 far below whole, 0 at or above whole)
+  retention  state   1 cropped   word       0.998/0.998   96.2/ 96.0
+  retention  state   2 inverted  other      0.000/0.000    0.0/  0.0
+verdict  q14_retention=none  (2 treated states, 0 far below whole, 1 at or above whole)
+  under      state   1 cropped   word       0.996/0.996   96.3/ 96.2
+  under      state   2 cropped   word       0.997/0.997   96.2/ 96.2
+  under      state   3 cropped   word       0.986/0.987   95.5/ 95.4
+  under      state   4 cropped   word       0.986/0.987   95.5/ 95.4
+  under      state   5 cropped   word       0.986/0.987   95.4/ 95.3
+  under      state   6 cropped   word       0.997/0.997   96.2/ 96.1
+  under      state   7 cropped   word       0.998/0.998   96.2/ 96.2
+  under      state   8 cropped   word       0.998/0.998   96.2/ 96.2
+verdict  q14_under=none  (8 treated states, 0 far below whole, 4 at or above whole)
+verdict  q14_voices=none  (0 treated states, 0 far below whole, 0 at or above whole)
+verdict  q14_treated_below_whole=never
+treatments  cropped 29  inverted 1  whole frame 3
+elapsed     81s

@@ -1,0 +1,57 @@
+{
+  "agreed": {
+    "result": "agreed",
+    "seconds": 24,
+    "states": 8,
+    "words": 540
+  },
+  "deck": {
+    "result": "under",
+    "screens": 3,
+    "seconds": 12,
+    "slides_shown": 3,
+    "slides_total": 4
+  },
+  "diagram": {
+    "heading": "Nightly shipping process",
+    "interpretation_rows": 1,
+    "labels": [
+      "Ingest",
+      "Validate",
+      "Post",
+      "Reconcile",
+      "Report"
+    ],
+    "seconds": 6
+  },
+  "over": {
+    "result": "over",
+    "seconds": 27,
+    "shown": 378,
+    "words": 540
+  },
+  "redact": {
+    "occurrences": 2,
+    "pattern": "ZX9Q-TOKEN-\\d+",
+    "seconds": 12,
+    "token": "ZX9Q-TOKEN-4471",
+    "typographic": "\u201cRotate it\u201d"
+  },
+  "retention": {
+    "interpretation_rows": 1,
+    "keep_held": 5,
+    "seconds": 24
+  },
+  "under": {
+    "result": "under",
+    "seconds": 24,
+    "shown": 1026,
+    "words": 540
+  },
+  "voices": {
+    "cluster_threshold": 0.3,
+    "seconds": 24,
+    "speakers": 2,
+    "turns": 4
+  }
+}

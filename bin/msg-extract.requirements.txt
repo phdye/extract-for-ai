@@ -1,0 +1,3 @@
+# Pinned so a reseeded venv reproduces.  Bump deliberately; the wrapper
+# rebuilds the venv whenever this file differs from its stamp.
+extract-msg==0.54.1

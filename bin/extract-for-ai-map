@@ -1,0 +1,39 @@
+#!/bin/bash
+#
+# Wrapper for extract-for-ai-map.  It reads trees and writes MAP.md above
+# them, so it needs the standard library and nothing else: no virtualenv to
+# build, only a Python 3.12 or newer to find.
+
+set -o pipefail
+
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+
+die() { printf '%s\n' "extract-for-ai-map: $*" >&2; exit 1; }
+
+find_python() {
+    local candidate
+    for candidate in "$EXTRACT_FOR_AI_PYTHON" \
+                     "/c/Program Files/Python313/python.exe" \
+                     /c/Python314/python.exe \
+                     python3 ; do
+        [ -n "$candidate" ] || continue
+        if "$candidate" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' \
+               >/dev/null 2>&1 ; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+python=$(find_python) \
+    || die "no Python 3.12+ found; set EXTRACT_FOR_AI_PYTHON to one"
+
+src=$(cd -- "$here/../src" && pwd)
+separator=:
+if command -v cygpath >/dev/null 2>&1 ; then
+    src=$(cygpath -w "$src")
+    separator=';'
+fi
+PYTHONPATH=$src${PYTHONPATH:+$separator$PYTHONPATH} \
+    exec "$python" -m extract_for_ai.mapper "$@"

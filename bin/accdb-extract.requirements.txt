@@ -1,0 +1,7 @@
+# Pinned so a reseeded venv reproduces.  Bump deliberately; the wrapper
+# rebuilds the venv whenever this file differs from its stamp.
+#
+# pyodbc needs a Microsoft Access driver installed on the host and matching
+# the interpreter's bitness.  The tool reports which drivers it can see when
+# it cannot find one.
+pyodbc==5.2.0

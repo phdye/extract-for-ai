@@ -1,0 +1,71 @@
+script      label-pass 1.1
+date        2026-12-21T08:25:01-05:00
+host        CYGWIN_NT-10.0-26300 3.6.10-1.x86_64 x86_64
+tesseract   tesseract v5.4.0.20240606
+python      3.13.17 pillow 11.0.0 pypdfium2 5.13.0
+checkout    (pre-publication history)
+material  slide-light 1280x720  slide-dark 1280x720  scan-300dpi 2550x3301  scan-150dpi 1275x1651
+
+== Q16 labels found of 5, by candidate and material; reads
+verdict  q16_tiles_grid4x3_x2_o25_slide-light=all
+verdict  q16_tiles_grid4x3_x2_o25_slide-dark=all
+verdict  q16_tiles_grid4x3_x2_o25_scan-300dpi=some
+verdict  q16_tiles_grid4x3_x2_o25_scan-150dpi=some
+  tiles_grid4x3_x2_o25     slide-light 5/5 (12)  slide-dark 5/5 (12)  scan-300dpi 1/5 (12)  scan-150dpi 1/5 (12)
+verdict  q16_tiles_grid8x6_x2_o25_slide-light=all
+verdict  q16_tiles_grid8x6_x2_o25_slide-dark=all
+verdict  q16_tiles_grid8x6_x2_o25_scan-300dpi=some
+verdict  q16_tiles_grid8x6_x2_o25_scan-150dpi=some
+  tiles_grid8x6_x2_o25     slide-light 5/5 (48)  slide-dark 5/5 (48)  scan-300dpi 2/5 (48)  scan-150dpi 1/5 (48)
+verdict  q16_tiles_320x240_x2_o25_slide-light=all
+verdict  q16_tiles_320x240_x2_o25_slide-dark=all
+verdict  q16_tiles_320x240_x2_o25_scan-300dpi=some
+verdict  q16_tiles_320x240_x2_o25_scan-150dpi=some
+  tiles_320x240_x2_o25     slide-light 5/5 (12)  slide-dark 5/5 (12)  scan-300dpi 2/5 (112)  scan-150dpi 1/5 (28)
+verdict  q16_tiles_320x240_x2_o50_slide-light=some
+verdict  q16_tiles_320x240_x2_o50_slide-dark=some
+verdict  q16_tiles_320x240_x2_o50_scan-300dpi=all
+verdict  q16_tiles_320x240_x2_o50_scan-150dpi=all
+  tiles_320x240_x2_o50     slide-light 4/5 (12)  slide-dark 4/5 (12)  scan-300dpi 5/5 (112)  scan-150dpi 5/5 (28)
+verdict  q16_erased_span40_x1_psm11_slide-light=all
+verdict  q16_erased_span40_x1_psm11_slide-dark=all
+verdict  q16_erased_span40_x1_psm11_scan-300dpi=all
+verdict  q16_erased_span40_x1_psm11_scan-150dpi=all
+  erased_span40_x1_psm11   slide-light 5/5 (1)  slide-dark 5/5 (1)  scan-300dpi 5/5 (1)  scan-150dpi 5/5 (1)
+verdict  q16_erased_span40_x1_psm6_slide-light=all
+verdict  q16_erased_span40_x1_psm6_slide-dark=all
+verdict  q16_erased_span40_x1_psm6_scan-300dpi=all
+verdict  q16_erased_span40_x1_psm6_scan-150dpi=all
+  erased_span40_x1_psm6    slide-light 5/5 (1)  slide-dark 5/5 (1)  scan-300dpi 5/5 (1)  scan-150dpi 5/5 (1)
+verdict  q16_erased_span40_x2_psm11_slide-light=all
+verdict  q16_erased_span40_x2_psm11_slide-dark=all
+verdict  q16_erased_span40_x2_psm11_scan-300dpi=all
+verdict  q16_erased_span40_x2_psm11_scan-150dpi=all
+  erased_span40_x2_psm11   slide-light 5/5 (1)  slide-dark 5/5 (1)  scan-300dpi 5/5 (1)  scan-150dpi 5/5 (1)
+verdict  q16_erased_span40_x2_psm6_slide-light=all
+verdict  q16_erased_span40_x2_psm6_slide-dark=all
+verdict  q16_erased_span40_x2_psm6_scan-300dpi=all
+verdict  q16_erased_span40_x2_psm6_scan-150dpi=all
+  erased_span40_x2_psm6    slide-light 5/5 (1)  slide-dark 5/5 (1)  scan-300dpi 5/5 (1)  scan-150dpi 5/5 (1)
+verdict  q16_erased_span60_x1_psm11_slide-light=all
+verdict  q16_erased_span60_x1_psm11_slide-dark=all
+verdict  q16_erased_span60_x1_psm11_scan-300dpi=all
+verdict  q16_erased_span60_x1_psm11_scan-150dpi=all
+  erased_span60_x1_psm11   slide-light 5/5 (1)  slide-dark 5/5 (1)  scan-300dpi 5/5 (1)  scan-150dpi 5/5 (1)
+verdict  q16_erased_span60_x1_psm6_slide-light=all
+verdict  q16_erased_span60_x1_psm6_slide-dark=all
+verdict  q16_erased_span60_x1_psm6_scan-300dpi=all
+verdict  q16_erased_span60_x1_psm6_scan-150dpi=all
+  erased_span60_x1_psm6    slide-light 5/5 (1)  slide-dark 5/5 (1)  scan-300dpi 5/5 (1)  scan-150dpi 5/5 (1)
+verdict  q16_erased_span60_x2_psm11_slide-light=all
+verdict  q16_erased_span60_x2_psm11_slide-dark=all
+verdict  q16_erased_span60_x2_psm11_scan-300dpi=all
+verdict  q16_erased_span60_x2_psm11_scan-150dpi=all
+  erased_span60_x2_psm11   slide-light 5/5 (1)  slide-dark 5/5 (1)  scan-300dpi 5/5 (1)  scan-150dpi 5/5 (1)
+verdict  q16_erased_span60_x2_psm6_slide-light=all
+verdict  q16_erased_span60_x2_psm6_slide-dark=all
+verdict  q16_erased_span60_x2_psm6_scan-300dpi=all
+verdict  q16_erased_span60_x2_psm6_scan-150dpi=all
+  erased_span60_x2_psm6    slide-light 5/5 (1)  slide-dark 5/5 (1)  scan-300dpi 5/5 (1)  scan-150dpi 5/5 (1)
+verdict  q16_all_materials=erased_span40_x1_psm11,erased_span40_x1_psm6,erased_span40_x2_psm11,erased_span40_x2_psm6,erased_span60_x1_psm11,erased_span60_x1_psm6,erased_span60_x2_psm11,erased_span60_x2_psm6
+elapsed     111s

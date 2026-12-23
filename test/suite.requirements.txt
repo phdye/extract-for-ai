@@ -1,0 +1,28 @@
+# What the test suite itself needs, in the interpreter that runs pytest.
+#
+# Separate from the six files under bin/.  Those pin what a tool needs in
+# its own virtualenv, which the wrapper builds; this pins what the suite
+# needs in whatever interpreter `python3` is.  The two are never the same
+# environment and their pins are free to differ.
+#
+# Install with --user.  Nothing here belongs in a tool's virtualenv: the
+# wrapper reseeds that from its own file whenever the file differs from
+# the stamp, so anything added by hand disappears without warning.
+#
+# openpyxl builds the workbook fixtures in test_xlsx_extract.py.  It is a
+# fixture-writing dependency and nothing else -- no test reads a workbook
+# with it, because reading is what the tool under test does.  Where it is
+# absent that module cannot run at all, which is a broken environment
+# rather than a skip: those fifty-five cases going quiet while the run
+# still reports success is the failure this repository exists to refuse.
+openpyxl==3.1.5
+
+# pytest itself is deliberately unpinned.  The suite runs on whatever the
+# host provides and has been exercised from 4.6 through 9.1; pinning it
+# would make the file a claim about the host rather than about the suite.
+
+# hypothesis drives the property cases in test_recording.py: the rules that
+# read OCR text are held to their contracts over arbitrary input, not just
+# the examples somebody thought of.  Missing, that module fails to collect,
+# which is the loud outcome the openpyxl note above asks for.
+hypothesis==6.168.0

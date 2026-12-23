@@ -1,0 +1,79 @@
+#!/bin/bash
+#
+# Wrapper for pdf-extract.py.  Ensures the tool's virtualenv exists and is
+# current, then hands over.  Idempotent: safe to run any number of times.
+#
+# The venv lives outside the repository so a checkout stays free of build
+# products.  Override with PDF_EXTRACT_VENV.
+
+set -o pipefail
+
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+venv=${PDF_EXTRACT_VENV:-$HOME/.venv/pdf-extract}
+requirements=$here/pdf-extract.requirements.txt
+
+die() { printf '%s\n' "pdf-extract: $*" >&2; exit 1; }
+
+find_python() {
+    local candidate
+    for candidate in "$PDF_EXTRACT_PYTHON" \
+                     "/c/Program Files/Python313/python.exe" \
+                     /c/Python314/python.exe \
+                     python3 ; do
+        [ -n "$candidate" ] || continue
+        if "$candidate" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' \
+               >/dev/null 2>&1 ; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+venv_python() {
+    if   [ -x "$venv/Scripts/python.exe" ] ; then printf '%s\n' "$venv/Scripts/python.exe"
+    elif [ -x "$venv/bin/python" ]         ; then printf '%s\n' "$venv/bin/python"
+    else return 1
+    fi
+}
+
+# Reseed the venv whenever it is absent, broken, or built from requirements
+# other than these.  Never edit it in place and hope.  Compared by content,
+# not time: every checkout's wrapper shares this venv, and an older checkout
+# can reseed it after a newer one did.
+stamp=$venv/.requirements-stamp
+if ! python=$(venv_python) \
+   || [ ! -f "$stamp" ] \
+   || ! cmp -s "$requirements" "$stamp" ; then
+    bootstrap=$(find_python) \
+        || die "no Python 3.12+ found; set PDF_EXTRACT_PYTHON to one"
+    rm -rf -- "$venv"
+    mkdir -p -- "$(dirname -- "$venv")"
+    target=$venv
+    command -v cygpath >/dev/null 2>&1 && target=$(cygpath -w "$venv")
+    "$bootstrap" -m venv "$target" || die "could not create venv at $venv"
+    python=$(venv_python) || die "venv at $venv has no interpreter"
+    "$python" -m pip install --quiet --upgrade pip \
+        || die "could not upgrade pip in $venv"
+    "$python" -m pip install --quiet -r "$(cygpath -w "$requirements" 2>/dev/null || printf '%s' "$requirements")" \
+        || die "could not install requirements from $requirements"
+    cp -- "$requirements" "$stamp"
+fi
+
+# The tools are a package now, so the interpreter is pointed at src/ and
+# the module is run by name.  Nothing is installed for development; Phase 10
+# gives the wrapper an install of the checkout instead.
+src=$(cd -- "$here/../src" && pwd)
+separator=:
+if command -v cygpath >/dev/null 2>&1 ; then
+    src=$(cygpath -w "$src")
+    # The interpreter is a native one, so it splits PYTHONPATH on the
+    # native separator.  Getting this wrong turns two entries into one
+    # unusable path and the failure reads as a missing module.
+    separator=';'
+fi
+# Prepended, never replaced.  A caller that put something on PYTHONPATH --
+# a stand-in library, a local checkout of a dependency -- meant it, and a
+# wrapper that overwrites it takes that away without saying so.
+PYTHONPATH=$src${PYTHONPATH:+$separator$PYTHONPATH} \
+    exec "$python" -m extract_for_ai.pdf_extract "$@"

@@ -1,0 +1,40 @@
+script      ocr-vocabulary 1.1
+date        2026-12-21T08:08:40-05:00
+host        CYGWIN_NT-10.0-26300 3.6.10-1.x86_64 x86_64
+tesseract   tesseract v5.4.0.20240606
+ffmpeg      ffmpeg version 9.1-full_build-www.gyan.dev
+python      3.13.17 pillow 11.0.0
+models      fast 7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2 best 8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba standard daa0c97d651c19fba3b25e81317cd697e9908c8208090c94c3905381c23fc047 
+material  24 stills, middle video frame of each; 87 words, 6 patterns
+
+== Q13 vocabulary: mean CER (percent), all lines / identifier lines, clean and video together
+  fast             none  1.93/ 8.97  words  1.78/ 8.01  patterns  1.91/ 8.85  both  1.79/ 8.06
+verdict  q13_words_fast=tie  (delta -0.15, identifiers -0.96, text differs on 29 of 48 images)
+verdict  q13_effect_words_fast=some
+verdict  q13_patterns_fast=tie  (delta -0.02, identifiers -0.12, text differs on 9 of 48 images)
+verdict  q13_effect_patterns_fast=some
+verdict  q13_both_fast=tie  (delta -0.15, identifiers -0.91, text differs on 29 of 48 images)
+verdict  q13_effect_both_fast=some
+  best             none  2.09/ 8.41  words  1.81/ 6.67  patterns  2.08/ 8.36  both  1.82/ 6.74
+verdict  q13_words_best=tie  (delta -0.28, identifiers -1.74, text differs on 33 of 48 images)
+verdict  q13_effect_words_best=some
+verdict  q13_patterns_best=tie  (delta -0.01, identifiers -0.05, text differs on 5 of 48 images)
+verdict  q13_effect_patterns_best=some
+verdict  q13_both_best=tie  (delta -0.27, identifiers -1.67, text differs on 34 of 48 images)
+verdict  q13_effect_both_best=some
+  standard         none  2.01/ 8.31  words  1.75/ 6.64  patterns  2.00/ 8.24  both  1.77/ 6.79
+verdict  q13_words_standard=tie  (delta -0.26, identifiers -1.67, text differs on 35 of 48 images)
+verdict  q13_effect_words_standard=some
+verdict  q13_patterns_standard=tie  (delta -0.01, identifiers -0.07, text differs on 8 of 48 images)
+verdict  q13_effect_patterns_standard=some
+verdict  q13_both_standard=tie  (delta -0.24, identifiers -1.52, text differs on 35 of 48 images)
+verdict  q13_effect_both_standard=some
+  standard-legacy  none  5.13/14.07  words  4.90/12.62  patterns  5.19/14.14  both  4.91/12.65
+verdict  q13_words_standard-legacy=tie  (delta -0.23, identifiers -1.45, text differs on 37 of 48 images)
+verdict  q13_effect_words_standard-legacy=some
+verdict  q13_patterns_standard-legacy=tie  (delta +0.07, identifiers +0.07, text differs on 39 of 48 images)
+verdict  q13_effect_patterns_standard-legacy=some
+verdict  q13_both_standard-legacy=tie  (delta -0.22, identifiers -1.42, text differs on 40 of 48 images)
+verdict  q13_effect_both_standard-legacy=some
+
+elapsed     164s

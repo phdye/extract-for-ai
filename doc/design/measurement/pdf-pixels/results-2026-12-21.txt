@@ -1,0 +1,33 @@
+script      pdf-pixels 1.4
+date        2026-12-21T08:24:56-05:00
+host        CYGWIN_NT-10.0-26300 3.6.10-1.x86_64 x86_64
+python      3.13.17
+packages    pypdf==5.1.0 pillow==12.3.0 pypdfium2==5.13.0 pdfplumber==0.11.10 ocrmypdf==17.12.1 
+pdftoppm    pdftoppm version 26.09.0
+fixture     3ddf02e77e23f989
+
+== Q6 which renderer: all four pages at 150 dpi, twice
+verdict q6_pypdfium2=renders, deterministic
+  context: 0.20s per run
+verdict q6_pdftoppm=renders, deterministic
+
+== Q7 how drawn content is counted, and whether labels come with boxes
+verdict q7_pypdf=detects, boxes no
+  context: path operators per page [0, 22, 0, 0]
+verdict q7_pdfplumber=detects, boxes yes, labels all
+  context: objects per page [0, 15, 0, 0]; labels in the drawing's box ['Ingest', 'Post', 'Reconcile', 'Report', 'Validate']
+verdict q7_pypdfium2=detects, boxes yes, labels all
+  context: path objects per page [0, 15, 0, 0]; labels in the drawing's box ['Ingest', 'Post', 'Reconcile', 'Report', 'Validate']
+
+== Q8 OCR in pdf-extract: OCRmyPDF on the scanned page, and can the tree tell
+verdict q8_ocrmypdf=reads, ocr text marked
+  context: render mode 3 True, fonts ['/MPDFAA+NotoSans']; stderr: Image optimization ratio: 1.10 savings: 9.4% | Total file size ratio: 1.08 savings: 7.3%
+  context: source digest changes: True
+verdict q8_builtin=reads
+  context: 231 characters
+
+== Q12 which producer writes the drawing as SVG (page 2)
+verdict q12_pypdfium2_writer=well-formed, labels as text all, paths present, deterministic
+  context: 1978 bytes, 15 <path>, 0 <use>, labels found ['Ingest', 'Validate', 'Post', 'Reconcile', 'Report']
+verdict q12_pdftocairo=well-formed, labels as text none, paths present, deterministic
+  context: 28734 bytes, 41 <path>, 45 <use>, labels found []

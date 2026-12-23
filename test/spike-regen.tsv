@@ -1,0 +1,16 @@
+# Every measurement under doc/design/measurement/, one row per regeneration
+# script: directory, an input that must exist for a rerun (- for none, SKIP
+# for a measurement that cannot be regenerated from tracked inputs), the
+# transcript the script regenerates, and the command, run inside the
+# directory.  test/test_measurements.py holds each row to its files, and
+# reruns the runnable ones under EXTRACT_MEASURE_RERUN.
+ocr-reading	-	results-2026-[0-9]*.txt	./measure.sh
+pdf-pixels	-	results-2026-[0-9]*.txt	./measure.sh
+ocr-vocabulary	-	results-2026-[0-9]*.txt	./measure.sh
+crop-check	-	results-2026-[0-9]*.txt	./measure.sh
+label-pass	-	results-2026-[0-9]*.txt	./measure.sh
+tree-compat	-	results-2026-[0-9]*.txt	./measure.sh
+engine-shape	SKIP	-	-
+default-model	SKIP	-	-
+canvas-shape	SKIP	-	-
+dispatch-cost	-	results-2026-[0-9]*.txt	./measure.sh

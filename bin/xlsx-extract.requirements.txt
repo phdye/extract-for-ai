@@ -1,0 +1,7 @@
+# Pinned so a reseeded venv reproduces.  Bump deliberately; the wrapper
+# rebuilds the venv whenever this file differs from its stamp.
+openpyxl==3.1.5
+# Image extraction needs a decoder.  Without it both libraries
+# drop every embedded image and say nothing, which is the whole
+# point of the gap rows: they made it visible.
+pillow==11.0.0

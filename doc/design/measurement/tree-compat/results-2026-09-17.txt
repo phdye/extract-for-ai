@@ -1,0 +1,23 @@
+script      tree-compat 1.0
+date        2026-09-17T08:06:39-04:00
+host        CYGWIN_NT-10.0-26200 3.6.10-1.x86_64 x86_64
+python      3.13.2 pillow 11.0.0 pypdf 5.1.0 pypdfium2 5.13.0
+old         extract-for-ai 1.2.0 (pre-publication history)
+checkout    (pre-publication history)
+old        exit 0 pdf-extract: warning: pixels.pdf: 1 of 4 pages carry no extractable text; they are scans or diagrams and this tree does not hold them
+new        exit 0 pdf-extract: warning: pixels.pdf: 1 of 4 pages carry no text in this tree; they are scans or drawings, and --ocr would read the scans
+files  old 9  new 16  added 7  removed 0
+  added    asset/002-fig-01.png
+  added    asset/002-fig-01.svg
+  added    asset/002-page.png
+  added    context/002-fig-01.json
+  added    context/002-page.json
+  added    context/003-img-01.json
+  added    context/004-img-01.json
+verdict  q15_files_removed=none
+verdict  q15_files_added=only the new assets, context and ocr
+  manifest keys added: assets[].read, assets[].role, assets[].sha256, descriptions, descriptions_owed, document.figures, document.pages_read_by_ocr, document.pages_rendered, document.render, pages[].figures, pages[].rendered, pages[].text_source
+compared  9 files, 9 identical, 0 differ
+verdict  q15_common_files=identical
+verdict  q15_tree=compatible
+elapsed     2s
