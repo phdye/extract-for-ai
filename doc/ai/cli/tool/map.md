@@ -81,6 +81,8 @@ it holds no prose the cell is left empty rather than filled from the section
 after, which would describe that section and not the document. A sentence
 under thirty characters is left out too. A body with one heading is read
 under that one. Either source is cut at a hundred characters, at a word.
+A line is what a newline ends: a vertical tab or a form feed inside a
+heading leaves it one heading, and becomes a space in the row.
 
 The excerpt is a floor. It quotes the first prose it finds, and it cannot
 tell whether that prose is about the document or merely in it; a body that

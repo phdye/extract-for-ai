@@ -157,12 +157,39 @@ FURNITURE = re.compile(r"""(?x)
 
 SENTENCE = re.compile(r"(.*?[.!?])(?:\s|$)")
 
+# Every character `str.splitlines()` ends a line at.  Inside a markdown line
+# all but the newline are inline whitespace, and a cell is written as one
+# line, so each becomes a space there: a reader who splits the map the way
+# Python does must not find a row broken in two.
+BREAKS = re.compile("[\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029]")
+
+
+def lines_of(text):
+    """The lines of a markdown body: what a newline delimits, with the
+    carriage return of a CRLF ending taken off.
+
+    Not `str.splitlines()`, which also ends a line at a vertical tab, a form
+    feed and the Unicode separators.  PowerPoint writes the vertical tab as
+    its in-shape line break, and a markdown renderer reads it as a space, so
+    splitting there makes the tail of a heading look like prose under it.
+    Every reader in this module goes through here, so the title and the
+    description cannot disagree about where a heading ended."""
+    return [line[:-1] if line.endswith("\r") else line
+            for line in text.split("\n")]
+
+
+def read_lines(path):
+    """`lines_of` the file, read without newline translation, so a lone
+    carriage return stays inside its line as well."""
+    with open(path, encoding="utf-8", newline="") as handle:
+        return lines_of(handle.read())
+
 
 def cell(text):
     """A pipe in a heading would end the column it sits in.  The headings
     come out of bodies the tools wrote from documents somebody else wrote,
     so they are text and not markup."""
-    return str(text).replace("|", "\\|").replace("\n", " ").strip()
+    return BREAKS.sub(" ", str(text).replace("|", "\\|")).strip()
 
 
 def shown(path, root):
@@ -181,12 +208,12 @@ def characters(path):
 
 def first_heading(path):
     try:
-        with open(path, encoding="utf-8") as handle:
-            for line in handle:
-                if line.startswith("#"):
-                    return line.lstrip("#").strip()
+        lines = read_lines(path)
     except OSError:
-        pass
+        return ""
+    for line in lines:
+        if line.startswith("#"):
+            return line.lstrip("#").strip()
     return ""
 
 
@@ -226,8 +253,7 @@ def excerpt(path):
     first.
     """
     try:
-        with open(path, encoding="utf-8") as handle:
-            lines = handle.read().splitlines()
+        lines = read_lines(path)
     except OSError:
         return ""
     headings = [n for n, line in enumerate(lines) if line.startswith("#")]
@@ -294,8 +320,7 @@ def sidecar(directory, slug):
     if not os.path.isfile(path):
         return "", None
     try:
-        with open(path, encoding="utf-8") as handle:
-            lines = handle.read().splitlines()
+        lines = read_lines(path)
     except OSError:
         return "", ("unreadable", path)
     head = lines[0].strip() if lines else ""

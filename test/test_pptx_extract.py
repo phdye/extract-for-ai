@@ -151,12 +151,15 @@ def a_text_shape(identifier, name, lines, placeholder=None):
 
     `placeholder='title'` is what makes python-pptx call the shape the
     slide's title, and so what puts the text in the slide heading rather
-    than in the body.
+    than in the body.  A vertical tab inside a line becomes an `a:br`
+    between two runs, which is how PowerPoint writes a soft line break.
     """
     holder = ('<p:ph type="%s"/>' % placeholder) if placeholder else ''
+    run = '<a:r><a:rPr lang="en-US" dirty="0"/><a:t>%s</a:t></a:r>'
     paragraphs = ''.join(
-        '<a:p><a:r><a:rPr lang="en-US" dirty="0"/><a:t>%s</a:t></a:r></a:p>'
-        % esc(line) for line in lines) or '<a:p/>'
+        '<a:p>%s</a:p>' % '<a:br/>'.join(run % esc(piece)
+                                         for piece in line.split('\v'))
+        for line in lines) or '<a:p/>'
     return (
         '<p:sp><p:nvSpPr>'
         '<p:cNvPr id="%d" name="%s"/><p:cNvSpPr><a:spLocks noGrp="1"/>'
@@ -628,6 +631,22 @@ def test_the_deck_body_holds_the_whole_deck(tmpdir):
     for number in (1, 2, 3):
         assert '## Slide %d: Slide %d' % (number, number) in body
         assert '- point %d.1' % number in body
+
+
+def test_a_soft_break_in_a_slide_title_is_a_space_in_its_heading(tmpdir):
+    """PowerPoint's in-shape line break reaches python-pptx as a vertical
+    tab.  Left in the heading it is a space to a renderer and a line break
+    to `str.splitlines()`, which reads the tail of the title as prose under
+    it.  The heading is one line, so the break becomes a space."""
+    title = 'Ledger Boundary Systems\vKnowledge Transfer Series\vSession 1'
+    tree = extracted(tmpdir, a_deck(tmpdir, slides=(
+        {'title': title, 'body': ['a first bullet']},)))
+    whole = ('Slide 1: Ledger Boundary Systems Knowledge Transfer Series '
+             'Session 1')
+    assert ('## %s\n' % whole) in read(tree, 'deck.md')
+    assert read(tree, 'slide', '001.md').startswith('# %s\n' % whole)
+    assert '\v' not in read(tree, 'deck.md')
+    assert '\v' not in read(tree, 'slide', '001.json')
 
 
 def test_the_manifest_points_at_the_per_slide_files(tmpdir):

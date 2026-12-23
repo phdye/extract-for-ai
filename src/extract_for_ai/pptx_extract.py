@@ -289,6 +289,18 @@ def alt_text(shape):
         return None
 
 
+def soft_breaks(text, into):
+    """`text` with PowerPoint's in-shape line break made into `into`.
+
+    python-pptx reads an `a:br` as a vertical tab.  Left there, it is a
+    space to a markdown renderer and a line break to `str.splitlines()`, so
+    two readers of the same body disagree about where a line ends.  Where
+    the text sits on one markdown line, a heading or a caption, the break
+    becomes a space, which is what a renderer showed; where the format has a
+    line break of its own, a table cell, it becomes that."""
+    return re.sub(r"[ \t]*\v[ \t]*", into, text)
+
+
 def paragraphs_of(text_frame):
     """Paragraph text with its outline level and any hyperlinks, preserving
     the indent structure that carries meaning in a bulleted deck."""
@@ -327,7 +339,8 @@ def paragraphs_of(text_frame):
 
 
 def table_rows(table):
-    return [[cell.text.strip() for cell in row.cells] for row in table.rows]
+    return [[soft_breaks(cell.text.strip(), "\n") for cell in row.cells]
+            for row in table.rows]
 
 
 def chart_data(chart, where, gaps, name):
@@ -365,7 +378,8 @@ def chart_data(chart, where, gaps, name):
 
     title = gaps.probe_call(
         where, "chart_title.text_frame.text",
-        lambda: ((chart.chart_title.text_frame.text.strip() or None)
+        lambda: ((soft_breaks(chart.chart_title.text_frame.text.strip(), " ")
+                  or None)
                  if chart.has_title else None),
         name=name)
 
@@ -632,7 +646,8 @@ def read_slides(presentation, console, gaps, ceiling=0):
         title = None
         try:
             if slide.shapes.title is not None:
-                title = slide.shapes.title.text.strip() or None
+                title = soft_breaks(slide.shapes.title.text.strip(),
+                                    " ") or None
                 for record in shapes:
                     if record["name"] == slide.shapes.title.name:
                         record["is_title"] = True

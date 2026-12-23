@@ -18,6 +18,15 @@ keeps its meaning within a major version.
   purpose of this document is:` -- to the paragraph below it, instead of
   publishing the lead-in as the description. A colon with the rest of its
   sentence after it is left alone.
+- `extract-for-ai-map` reads a body's lines as a newline delimits them,
+  for the title, the excerpt and the sidecar alike. `str.splitlines()` also
+  broke at a vertical tab, so the tail of a slide heading written with
+  PowerPoint's soft line break was published as the row's description. A
+  map cell turns any such character into a space.
+- `pptx-extract` turns PowerPoint's soft line break, which arrived as a
+  vertical tab, into a space in a slide title and a chart title, and into a
+  line break in a table cell, so no body or slide file carries the
+  character.
 
 ### Changed
 

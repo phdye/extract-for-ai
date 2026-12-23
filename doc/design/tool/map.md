@@ -88,6 +88,21 @@ is furniture too, `This guide covers the following:`, and the scan steps
 over it to the paragraph below; a colon with the rest of its sentence after
 it is prose.
 
+Every reader of a body here takes the same line model: a markdown line is
+what a newline delimits, with a CRLF's carriage return taken off. Python's
+`str.splitlines()` also ends a line at a vertical tab, a form feed and the
+Unicode separators, and PowerPoint writes the vertical tab as its in-shape
+line break; under that reading the tail of a slide heading became prose
+under it, and the row published part of the title as the description while
+the title cell held all of it. No markdown renderer agrees: inside a line
+those characters are whitespace. Measured on decks built in code with the
+suite's own builder and on the PDF fixtures, the two readings differ only
+on bodies carrying a vertical tab. A cell folds every one of those
+characters to a space, so the map itself splits the same way by either
+rule. `pptx-extract` no longer writes the character into a body: a soft break
+in a title becomes a space and one in a table cell a line break. The map
+still reads trees written before that, so it keeps the rule.
+
 Either source is cut at a hundred characters, at a word, with an ellipsis. A
 character cut lands mid-clause and reads as damage; the bound is what keeps a
 directory of a few dozen trees inside the route's budget.

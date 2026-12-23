@@ -596,6 +596,36 @@ def test_a_wrapped_preamble_is_not_a_description(tmpdir):
     assert row_for(where, 'notes')[2] == ''
 
 
+# One heading whose line holds vertical tabs, as a deck written before its
+# extractor turned PowerPoint's soft line break into a space: a markdown
+# line is what a newline delimits, so all of it is the heading.
+BROKEN = """# %(prose)s
+
+Source: `%(slug)s.pptx` — 1 slides. Derived by pptx-extract; do not hand
+edit.
+
+Draft.
+"""
+
+TITLE = ('Ledger Boundary Systems\vKnowledge Transfer Series for the '
+         'support desk.\vSession 1 of 4, an overview of the month end.')
+
+
+def test_a_vertical_tab_does_not_end_a_heading(tmpdir):
+    """`str.splitlines()` ends a line at a vertical tab, which made the tail
+    of this heading a sentence of prose under it: the row's description,
+    while the title cell held the whole heading.  Both read one line now."""
+    where = a_folder(tmpdir)
+    a_tree(where, 'deck', TITLE, template=BROKEN)
+    code, _, err = run_map(where)
+    assert code == 0, err
+    title, description = row_for(where, 'deck')[1:3]
+    assert title == TITLE.replace('\v', ' ')
+    assert description == ''
+    with open(os.path.join(where, MAP), encoding='utf-8') as handle:
+        assert '\v' not in handle.read()
+
+
 # A paragraph that ends in a colon introduces what follows and states
 # nothing itself.  One body in the corpus measured opens its overview this
 # way, and the line clears the thirty-character floor by two characters.
