@@ -280,3 +280,42 @@ def test_the_properties_a_package_does_carry_are_still_recorded(
     recorded = model.manifest_of(the_tree(where))[noun]['core_properties']
     assert recorded.get('title') == 'A Titled Document', recorded
     assert str(recorded.get('modified', '')).startswith('2019-03-04'), recorded
+
+
+# --- the copy a tree carries is the document that was hashed ---------------
+
+# pptx-extract re-zipped the deck it carried, so `source.pptx` was never the
+# input's bytes: its digest disagreed with `source.sha256`, and because the
+# re-zip went through the running interpreter's zlib, two launchers on one
+# host wrote two different copies of one deck.  A tree whose own recorded
+# digest does not match the copy beside it cannot be told from a corrupted
+# one.  Every tool that carries a copy of a native input is held to it here;
+# a converted legacy input is a different file by design and is not.
+CARRIERS = (
+    ('pptx-extract', 'source.pptx', ()),
+    ('docx-extract', 'source.docx', ()),
+    ('xlsx-extract', 'source.xlsx', ()),
+    ('pdf-extract', 'source.pdf', ('--source',)),
+    ('msg-extract', 'source.msg', ('--source',)),
+    ('accdb-extract', 'source.accdb', ('--source',)),
+)
+
+BUILDERS = {name: build for name, build, _ in TOOLS}
+
+
+def digest(path):
+    import hashlib
+    with open(path, 'rb') as handle:
+        return hashlib.sha256(handle.read()).hexdigest()
+
+
+@pytest.mark.parametrize('tool,carried,arguments', CARRIERS)
+def test_the_carried_copy_is_the_hashed_document(tool, carried, arguments,
+                                                 tmpdir):
+    source, environment = once(BUILDERS[tool], tmpdir)
+    where = into(tool, source, environment, tmpdir, 'out', None,
+                 '--timestamp', '0', *arguments)
+    tree = the_tree(where)
+    recorded = model.manifest_of(tree)['source']['sha256']
+    assert recorded == digest(source)
+    assert digest(os.path.join(tree, carried)) == recorded

@@ -27,6 +27,13 @@ keeps its meaning within a major version.
   vertical tab, into a space in a slide title and a chart title, and into a
   line break in a table cell, so no body or slide file carries the
   character.
+- `pptx-extract` carries a `.pptx` or `.potx` deck as `source.pptx` byte
+  for byte. It used to re-zip the copy, so its SHA-256 never matched
+  `source.sha256` in the manifest, and its bytes depended on the zlib of
+  whichever interpreter ran the tool. `--redact` no longer clears names from
+  that copy, as the help always said: it governs the manifest. A `.ppt`
+  converted by LibreOffice is still rewritten deterministically, since it
+  was never the input's bytes.
 
 ### Changed
 

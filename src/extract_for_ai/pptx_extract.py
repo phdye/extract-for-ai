@@ -722,13 +722,14 @@ def stabilize_field_ids(name, payload):
 
 
 def rewrite_package(path, redact, console):
-    """Rewrite source.pptx deterministically, optionally clearing the two
-    person-naming core properties.
+    """Rewrite a converted source.pptx deterministically, optionally
+    clearing the two person-naming core properties.
 
     Deterministic because LibreOffice stamps each conversion with the current
     time, so an otherwise identical re-run would produce a different file and
     show up as a spurious change in version control.  Every member is written
-    back with a fixed timestamp, in its original order.
+    back with a fixed timestamp, in its original order.  Never called on a
+    native deck, which is carried as the bytes source.sha256 describes.
     """
     import zipfile
     from xml.etree import ElementTree
@@ -964,9 +965,13 @@ def extract_one(source, options, console):
                         gaps, console)
     manifest = write_manifest(destination, source, presentation, slides, assets,
                               gaps, options.redact, console)
-    # After the manifest, whose figures come from the Presentation already in
-    # memory and are unaffected by rewriting the file on disk.
-    rewrite_package(pptx_path, options.redact, console)
+    # Only a deck LibreOffice converted is rewritten, and after the manifest,
+    # whose figures come from the Presentation already in memory.  A native
+    # deck is carried as the input's own bytes: re-zipping it made a copy
+    # whose digest disagreed with source.sha256, and whose bytes followed
+    # the running interpreter's zlib.
+    if extension == ".ppt":
+        rewrite_package(pptx_path, options.redact, console)
     notes = sum(1 for slide in slides if slide["notes"])
     console.info(f"  {len(slides)} slides, {notes} with speaker notes, "
                  f"{len(assets)} assets, {len(gaps)} "
