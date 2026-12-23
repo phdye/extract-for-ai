@@ -34,8 +34,10 @@ The bar:
 
   Gaps.  A library refusing one access costs that access, never the deck.  A
   group shape is asked nothing it cannot answer, so it costs nothing and
-  records nothing.  A chart whose tag python-pptx cannot map costs its type
-  and leaves one row saying so, while the slide it sits on still extracts.
+  records nothing, even when the file puts a click action on the group.  A
+  chart whose tag python-pptx cannot map costs its type, and one whose
+  series it will not read costs its series; each leaves one row saying so,
+  while the slide it sits on, and the slides after it, still extract.
   Every manifest carries the array, empty when the run was clean, beside the
   library version the accesses were refused by.  `--strict` turns any row
   into exit 5; without it the exit code is what it always was.
@@ -218,22 +220,27 @@ def a_media_shape(identifier, name, rel):
         % (identifier, esc(name), rel, rel))
 
 
-def a_group(identifier, name, members):
+def a_group(identifier, name, members, click=False):
     """A `p:grpSp` holding shapes of its own.
 
     The shape python-pptx will not answer a question about: a group cannot
     carry a click action -- PowerPoint puts the action on the members -- and
-    the library raises TypeError for any group asked.
+    the library raises TypeError for any group asked.  `click` writes an
+    `a:hlinkClick` on the group's own `p:cNvPr` anyway, as a deck saved by
+    some other program may, so the question is one the file seems to invite.
     """
+    action = ('<a:hlinkClick r:id="" '
+              'action="ppaction://hlinkshowjump?jump=nextslide"/>'
+              if click else '')
     return (
         '<p:grpSp><p:nvGrpSpPr>'
-        '<p:cNvPr id="%d" name="%s"/><p:cNvGrpSpPr/><p:nvPr/>'
+        '<p:cNvPr id="%d" name="%s">%s</p:cNvPr><p:cNvGrpSpPr/><p:nvPr/>'
         '</p:nvGrpSpPr>'
         '<p:grpSpPr><a:xfrm><a:off x="838200" y="1828800"/>'
         '<a:ext cx="3657600" cy="2743200"/>'
         '<a:chOff x="838200" y="1828800"/>'
         '<a:chExt cx="3657600" cy="2743200"/></a:xfrm></p:grpSpPr>'
-        '%s</p:grpSp>' % (identifier, esc(name), ''.join(members)))
+        '%s</p:grpSp>' % (identifier, esc(name), action, ''.join(members)))
 
 
 def a_chart_frame(identifier, name, rel):
@@ -281,6 +288,32 @@ def an_untypeable_chart():
             '</c:plotArea></c:chart></c:chartSpace>' % (CHART, DML, REL))
 
 
+def a_chart_with_unreadable_series():
+    """A chart part whose series python-pptx finds but will not read.
+
+    `c:area3DChart` is a plot python-pptx maps, so the chart's type and
+    categories read; its series map has no entry for that tag, so reading
+    `chart.series` raises NotImplementedError.  That is the data access the
+    shape walk once let reach its fatal wrapper, and a 3-D area chart is an
+    ordinary Office chart, not an exotic one.
+    """
+    return (DECLARATION +
+            '<c:chartSpace xmlns:c="%s" xmlns:a="%s" xmlns:r="%s">'
+            '<c:chart><c:plotArea><c:layout/>'
+            '<c:area3DChart><c:grouping val="standard"/>'
+            '<c:varyColors val="0"/>'
+            '<c:ser><c:idx val="0"/><c:order val="0"/>'
+            '<c:cat><c:strLit><c:ptCount val="2"/>'
+            '<c:pt idx="0"><c:v>north</c:v></c:pt>'
+            '<c:pt idx="1"><c:v>south</c:v></c:pt></c:strLit></c:cat>'
+            '<c:val><c:numLit><c:ptCount val="2"/>'
+            '<c:pt idx="0"><c:v>1</c:v></c:pt>'
+            '<c:pt idx="1"><c:v>2</c:v></c:pt></c:numLit></c:val></c:ser>'
+            '<c:axId val="1"/><c:axId val="2"/>'
+            '</c:area3DChart>'
+            '</c:plotArea></c:chart></c:chartSpace>' % (CHART, DML, REL))
+
+
 def a_slide(specification, number=1):
     """One `ppt/slides/slideN.xml` and the relationships it needs.
 
@@ -289,9 +322,12 @@ def a_slide(specification, number=1):
     to carry a picture the file does not hold, `picture` true or a
     description string when it is to carry one the file does hold, `media`
     true for a movie, `group` the lines of the
-    shapes inside a `p:grpSp`, `chart` true when the slide is to hold a
-    graphic frame pointing at `ppt/charts/chartN.xml`, and `broken_frame`
-    true when it is to hold a graphic frame the library cannot place.
+    shapes inside a `p:grpSp`, `group_click` true when that group is to
+    carry a click action of its own, `chart` true when the slide is to hold a
+    graphic frame pointing at `ppt/charts/chartN.xml` (`'series'` makes that
+    chart one whose series cannot be read rather than one whose type cannot
+    be named), and `broken_frame` true when it is to hold a graphic frame the
+    library cannot place.
     """
     shapes, rels = [], [('rId1', 'slideLayout',
                          '../slideLayouts/slideLayout1.xml', False)]
@@ -330,7 +366,8 @@ def a_slide(specification, number=1):
             members.append(a_text_shape(identifier + 1 + offset,
                                         'Grouped Shape %d' % (offset + 1),
                                         [line]))
-        shapes.append(a_group(identifier, 'Group 9', members))
+        shapes.append(a_group(identifier, 'Group 9', members,
+                              click=specification.get('group_click', False)))
         identifier += 1 + len(grouped)
     if specification.get('broken_frame'):
         shapes.append(a_frame_without_geometry(identifier, 'Diagram 5'))
@@ -427,7 +464,10 @@ def a_deck(tmpdir, name='deck.pptx', slides=ONE_SLIDE,
             relationships(rels))
 
     for number in charted:
-        parts['ppt/charts/chart%d.xml' % number] = an_untypeable_chart()
+        parts['ppt/charts/chart%d.xml' % number] = (
+            a_chart_with_unreadable_series()
+            if slides[number - 1]['chart'] == 'series'
+            else an_untypeable_chart())
 
     if pictured:
         # One media part serves every slide that wants a picture: the
@@ -824,6 +864,73 @@ def test_the_run_report_counts_the_gaps(tmpdir):
     code, _, err = run(a_deck_with_an_untypeable_chart(tmpdir))
     assert code == 0
     assert '1 gap' in err
+
+
+# --- gaps: the deck the report described ------------------------------------
+
+# A grouped diagram whose group carries a click action of its own, then a
+# chart whose series python-pptx will not read, then a slide behind both.
+# Each of the first two once cost the whole deck.
+BOTH = ({'title': 'Architecture', 'body': ['the diagram below'],
+         'group': ['the left hand box', 'the right hand box'],
+         'group_click': True},
+        {'title': 'Volume', 'body': [CHART_TEXT], 'chart': 'series'},
+        {'title': 'After', 'body': ['the slide behind both']})
+
+
+def test_a_group_with_a_click_action_and_unreadable_series_keep_the_deck(
+        tmpdir):
+    """The reproduction for both faults at once: every slide comes out, the
+    last included."""
+    path = a_deck(tmpdir, slides=BOTH)
+    code, _, err = run(path)
+    assert code == 0, err
+    tree = os.path.join(str(tmpdir), 'deck')
+    assert sorted(os.listdir(os.path.join(tree, 'slide'))) == [
+        '001.json', '001.md', '002.json', '002.md', '003.json', '003.md']
+    assert 'the slide behind both' in read(tree, 'slide', '003.md')
+    assert CHART_TEXT in read(tree, 'slide', '002.md')
+    assert '- the right hand box' in read(tree, 'deck.md')
+
+
+def test_unreadable_series_are_exactly_one_gap(tmpdir):
+    """The chart's series raise NotImplementedError, the exception the
+    original catch tuples left out.  One row, for the series alone; the
+    group's click action is never asked, so it adds none."""
+    gaps = manifest_of(extracted(tmpdir, a_deck(tmpdir, slides=BOTH)))['gaps']
+    assert len(gaps) == 1
+    assert gaps[0]['access'] == 'series'
+    assert gaps[0]['error'] == 'NotImplementedError'
+    assert gaps[0]['object'] == 'Chart 4'
+    assert gaps[0]['unit'] == {'kind': 'slide', 'number': 2}
+    assert gaps[0]['scope'] == 'shape'
+
+
+def test_a_chart_keeps_what_it_could_read_beside_unreadable_series(tmpdir):
+    """A refused read costs that read: the type and the categories, read
+    before the series were refused, are still in the record."""
+    tree = extracted(tmpdir, a_deck(tmpdir, slides=BOTH))
+    with open(os.path.join(tree, 'slide', '002.json'),
+              encoding='utf-8') as handle:
+        shapes = json.load(handle)['shapes']
+    charts = [shape['chart'] for shape in shapes if 'chart' in shape]
+    assert len(charts) == 1
+    assert charts[0]['type'] is not None
+    assert charts[0]['categories'] == ['north', 'south']
+    assert charts[0]['series'] == []
+
+
+def test_a_group_click_action_is_not_reported_as_a_link(tmpdir):
+    """The group's own action is not read, so the group record carries no
+    `click_url`; what it holds is its members."""
+    tree = extracted(tmpdir, a_deck(tmpdir, slides=BOTH))
+    with open(os.path.join(tree, 'slide', '001.json'),
+              encoding='utf-8') as handle:
+        shapes = json.load(handle)['shapes']
+    groups = [shape for shape in shapes if 'children' in shape]
+    assert len(groups) == 1
+    assert 'click_url' not in groups[0]
+    assert len(groups[0]['children']) == 2
 
 
 # --- gaps: the manifest and --strict ---------------------------------------
