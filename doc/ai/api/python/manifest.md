@@ -36,7 +36,16 @@ going out of its way, because there is no other way to begin a manifest —
 which is the point, and what turns the format from a rule into a property.
 
 `native` is the tuple of extensions this tool reads without conversion; it is
-what decides `source.converted`.
+what decides `source.converted`, unless the keyword `converted` is passed. A
+tool that chose its reader from the bytes passes it, since a workbook named
+`.xls` that is really a zip was not converted. `source_record` takes the
+same keyword.
+
+`office_container(source, noun, streams)` reads the first bytes and returns
+`"ooxml"` for a zip, `"legacy"` for a compound file holding one of
+`streams`, and None for anything else. It raises `SourceError` with exit 4
+for a compound file holding `EncryptedPackage`, and for one holding none of
+`streams`. `compound_names(path)` is the directory reader under it.
 
 `libraries` names the third-party packages whose versions to record. Pass
 them. A gap belongs to the release that refused an access, not to the format,

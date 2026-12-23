@@ -65,7 +65,10 @@ holds every heading twice — once as structure and once as a list that was
 stale the moment it was generated.
 
 Legacy `.doc` is converted by LibreOffice first, which brings `--soffice` and
-`--convert-timeout` with it.
+`--convert-timeout` with it. What counts as legacy is decided by the first
+bytes once the name has passed as a Word one, and a password-protected
+document, a compound file holding `EncryptedPackage`, is refused with exit 4
+under either name (decision 0014).
 
 ## The bar
 

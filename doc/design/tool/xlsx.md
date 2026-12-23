@@ -97,6 +97,12 @@ says nothing about why.
 
 The `--json` envelope key is `workbooks`.
 
+The first bytes decide what is legacy, not the name: a compound file is
+converted and a zip is read directly, and a compound file holding
+`EncryptedPackage`, a password-protected workbook, is refused with exit 4
+before a converter sees it (decision 0014). Under a `.xls` name such a file
+used to convert into a workbook of ciphertext and exit 0 with no gaps.
+
 Legacy `.xls` is converted by LibreOffice first. This tool used to pass
 `--soffice` straight to `subprocess.run`, so an absent binary surfaced as
 `FileNotFoundError` and reached the caller as exit 1; a caller reading exit 1

@@ -1096,7 +1096,8 @@ def write_tree(destination, source, docx_path, document, sections, notes,
 
 
 def write_manifest(destination, source, document, sections, notes, headers,
-                   assets, dropped_toc, redact, console, gaps):
+                   assets, dropped_toc, redact, console, gaps,
+                   converted=None):
     external = []
     for section in sections:
         for block in section["blocks"]:
@@ -1105,7 +1106,7 @@ def write_manifest(destination, source, document, sections, notes, headers,
                     external.append({"section": section["number"], **link})
 
     manifest = common.manifest_core(PROG, __version__, source, NATIVE, gaps,
-                                    BODY)
+                                    BODY, converted=converted)
     entries = [
         {
             "number": section["number"],
@@ -1155,6 +1156,12 @@ def extract_one(source, options, console):
     extension = os.path.splitext(source)[1].lower()
     if extension not in (".doc", ".docx", ".dotx"):
         raise SourceError(f"{source}: not a Word file", common.EXIT_USAGE)
+    # The bytes choose the reader where they and the extension disagree, and
+    # an encrypted package is refused here rather than converted.
+    container = common.office_container(source, "document",
+                                        ("WordDocument",))
+    legacy = (container == "legacy"
+              or (container is None and extension == ".doc"))
 
     parent = options.output or os.path.dirname(os.path.abspath(source))
     slug = common.slugify(os.path.splitext(os.path.basename(source))[0])
@@ -1173,7 +1180,7 @@ def extract_one(source, options, console):
     common.prepare_destination(destination, MARKER, PROG, __version__,
                                options.force, console, BODY)
     docx_path = os.path.join(destination, "source.docx")
-    if extension == ".doc":
+    if legacy:
         common.soffice_convert(source, docx_path, "docx",
                                find_soffice(options.soffice), console, PROG,
                                convert_timeout(options))
@@ -1195,7 +1202,7 @@ def extract_one(source, options, console):
                         notes, headers, gaps, console)
     manifest = write_manifest(destination, source, document, sections, notes,
                               headers, assets, dropped, options.redact,
-                              console, gaps)
+                              console, gaps, converted=legacy)
 
     tables = sum(1 for a in assets if a["kind"] == "data")
     attachments = sum(1 for a in assets if a["kind"] == "attachment")

@@ -72,7 +72,10 @@ acceptance is removed in the release after the first published one, and the
 constant carrying it is the only place in the shipped code where the old name
 appears.
 
-Legacy `.ppt` is converted by LibreOffice first.
+Legacy `.ppt` is converted by LibreOffice first. What counts as legacy is
+decided by the first bytes once the name has passed as a PowerPoint one,
+and a password-protected deck, a compound file holding `EncryptedPackage`,
+is refused with exit 4 under either name (decision 0014).
 
 ## The bar
 

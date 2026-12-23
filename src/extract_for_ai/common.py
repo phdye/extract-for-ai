@@ -6,10 +6,11 @@ not migrated onto it here: the first two have no tests, and refactoring
 working tools with nothing to catch a mistake is the wrong order.  New tools
 start here, and the older three follow once they are certified.
 
-Nothing in this module is specific to a document format.  It is the console,
-the option plumbing and the configuration files behind it, the path
-translation Cygwin needs, and the rule that an output tree is reseeded rather
-than merged into.
+Nothing in this module is specific to one document format.  It is the
+console, the option plumbing and the configuration files behind it, the path
+translation Cygwin needs, the rule that an output tree is reseeded rather
+than merged into, and the test of an Office file's container that three of
+the tools share.
 """
 
 import argparse
@@ -20,6 +21,7 @@ import os
 import re
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -113,6 +115,128 @@ class SourceError(Exception):
     def __init__(self, message, code=EXIT_FAIL):
         super().__init__(message)
         self.code = code
+
+
+# --------------------------------------------------------------------------
+# Office containers: which reader the bytes call for
+# --------------------------------------------------------------------------
+#
+# An Office file is one of two containers, and the extension says which only
+# by convention.  A zip is OOXML and is read directly.  An OLE2 compound file
+# is either a legacy binary, which LibreOffice converts, or an encrypted OOXML
+# package: Office writes a password-protected .xlsx, .docx or .pptx as a
+# compound file holding an EncryptedPackage stream, under the same extension.
+# LibreOffice converts that too, without the password, into a document made
+# of the container's own bytes, and a tree built from it looks like a clean
+# run over a real document.  So the bytes decide, and an encrypted package is
+# refused before any converter sees it.
+
+CFB_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+ZIP_MAGIC = b"PK\x03\x04"
+
+# Sector numbers at or above this are markers (end of chain, free, FAT,
+# DIFAT), never a place to read.
+_CFB_MAXREGSECT = 0xFFFFFFFA
+
+
+def compound_names(path):
+    """The entry names in a compound file's directory.
+
+    Returns None where the file does not open as one: no magic, a sector
+    size the format does not allow, or a chain that leaves the file or
+    loops.  Only the directory is read, never a stream, so the cost is a
+    few sectors whatever the file's size.  The names are UTF-16 on disk,
+    which is why a byte-wise search for them finds nothing."""
+    try:
+        with open(path, "rb") as handle:
+            return _compound_names(handle)
+    except (OSError, ValueError, IndexError, struct.error):
+        return None
+
+
+def _compound_names(handle):
+    header = handle.read(512)
+    if len(header) < 512 or not header.startswith(CFB_MAGIC):
+        return None
+    (shift,) = struct.unpack_from("<H", header, 30)
+    if shift not in (9, 12):
+        return None
+    size = 1 << shift
+    per_sector = size // 4
+    fat_count, directory_start = struct.unpack_from("<II", header, 44)
+    difat_start, difat_count = struct.unpack_from("<II", header, 68)
+    difat = list(struct.unpack_from("<109I", header, 76))
+
+    def sector(number):
+        handle.seek((number + 1) * size)
+        block = handle.read(size)
+        if len(block) != size:
+            raise ValueError("sector %d lies past the end of the file" % number)
+        return struct.unpack("<%dI" % per_sector, block), block
+
+    following, walked = difat_start, 0
+    while following < _CFB_MAXREGSECT and walked < difat_count:
+        numbers, _ = sector(following)
+        difat.extend(numbers[:-1])
+        following, walked = numbers[-1], walked + 1
+
+    fat = []
+    for number in difat[:fat_count]:
+        if number >= _CFB_MAXREGSECT:
+            break
+        fat.extend(sector(number)[0])
+
+    names, current, visited = [], directory_start, set()
+    while current < _CFB_MAXREGSECT:
+        if current in visited or current >= len(fat):
+            raise ValueError("the directory chain loops or leaves the FAT")
+        visited.add(current)
+        _, block = sector(current)
+        for offset in range(0, size, 128):
+            (length,) = struct.unpack_from("<H", block, offset + 64)
+            kind = block[offset + 66]
+            if kind in (1, 2, 5) and 2 <= length <= 64:
+                names.append(block[offset:offset + length - 2]
+                             .decode("utf-16-le", "replace"))
+        current = fat[current]
+    return names
+
+
+def office_container(source, noun, streams):
+    """Which reader `source`'s leading bytes call for.
+
+    Returns "ooxml" for a zip, "legacy" for a compound file holding one of
+    `streams` (the names the legacy binary keeps its content under), and
+    None for anything else, which the caller leaves to its extension.
+    Raises SourceError, exit 4, for an encrypted package, and for a
+    compound file that holds none of `streams`: either way a converter
+    would produce a document out of bytes that are not one."""
+    try:
+        with open(source, "rb") as handle:
+            head = handle.read(len(CFB_MAGIC))
+    except OSError as error:
+        raise SourceError(f"{source}: {error.strerror or error}") from error
+    if head.startswith(ZIP_MAGIC):
+        return "ooxml"
+    if not head.startswith(CFB_MAGIC):
+        return None
+    names = compound_names(source)
+    if names is None:
+        # A directory that does not parse is damage, and what the converter
+        # makes of damage is the same question it always was.
+        return "legacy"
+    present = {name.lower() for name in names}
+    if "encryptedpackage" in present:
+        raise SourceError(
+            f"{source}: encrypted: a password-protected Office {noun} (a "
+            "compound file holding an EncryptedPackage stream), and nothing "
+            "in it can be read without the password; remove the password in "
+            "Office, save, and extract the saved copy", EXIT_PARSE)
+    if not present & {name.lower() for name in streams}:
+        raise SourceError(
+            f"{source}: not a {noun}: a compound file with no "
+            f"{' or '.join(streams)} stream", EXIT_PARSE)
+    return "legacy"
 
 
 
@@ -845,7 +969,7 @@ def measure_units(destination, *groups, key="markdown"):
 
 
 def manifest_core(prog, version, source, native, gaps, body=None,
-                  libraries=()):
+                  libraries=(), converted=None):
     """The four keys every manifest carries, written in one place.
 
     A tool starts here and adds its own blocks.  The point is not that four
@@ -860,11 +984,14 @@ def manifest_core(prog, version, source, native, gaps, body=None,
     "unknown".  Three tools pass None today and each says so at the call
     site; the day one of them grows the machinery, that argument goes and the
     key arrives with it.
+
+    `converted`, where the tool knows it, overrides the guess from `native`;
+    see `source_record`.
     """
     core = {
         "format_version": FORMAT_VERSION,
         "generator": generator(prog, version, body, libraries),
-        "source": source_record(source, native),
+        "source": source_record(source, native, converted),
     }
     if gaps is not None:
         core["gaps"] = list(gaps)
@@ -911,18 +1038,24 @@ def carries_core_properties(package):
         return False
 
 
-def source_record(source, native_extensions):
+def source_record(source, native_extensions, converted=None):
     """Provenance for one input.
 
     The filename, never the path.  A path is relative to wherever the tool
     ran and does not resolve against the tree, so a manifest carrying one
     tells a later reader something false about a machine it cannot see.
+
+    `converted` is read off the extension unless the caller says.  A tool
+    that chose its reader from the bytes says, since a workbook named .xls
+    that is really a zip was read directly, not converted.
     """
+    if converted is None:
+        converted = not source.lower().endswith(tuple(native_extensions))
     return {
         "filename": os.path.basename(source),
         "sha256": sha256_of(source),
         "size_bytes": os.path.getsize(source),
-        "converted": not source.lower().endswith(tuple(native_extensions)),
+        "converted": bool(converted),
     }
 
 

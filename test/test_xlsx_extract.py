@@ -801,14 +801,40 @@ def find_soffice():
 
     Not on PATH on the machine this suite was written for, where it sits in
     the standard Windows installation directory, so both are looked at."""
+    found = soffice_here()
+    return as_the_tool_sees_it(found) if found else None
+
+
+def soffice_here():
+    """LibreOffice as this suite's own interpreter can start it, or None."""
     candidates = [os.environ.get('XLSX_EXTRACT_SOFFICE'),
                   shutil.which('soffice'), shutil.which('libreoffice'),
                   '/c/Program Files/LibreOffice/program/soffice.exe',
                   '/usr/bin/soffice', '/usr/bin/libreoffice']
     for candidate in candidates:
         if candidate and os.path.exists(candidate):
-            return as_the_tool_sees_it(candidate)
+            return candidate
     return None
+
+
+def binary_workbook(tmpdir, name, build):
+    """A genuine legacy .xls: an openpyxl workbook that LibreOffice has
+    saved in the binary format.  The tool chooses its reader from the bytes,
+    so a zip merely named .xls is read directly and never converted."""
+    making = tmpdir.mkdir('making')
+    stem = os.path.splitext(name)[0]
+    source = workbook(making, stem + '.xlsx', build)
+    subprocess.run(
+        [soffice_here(), '--headless', '--convert-to', 'xls',
+         '--outdir', as_the_tool_sees_it(making),
+         as_the_tool_sees_it(source)],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        timeout=300, check=True)
+    path = os.path.join(str(tmpdir), name)
+    shutil.move(os.path.join(str(making), stem + '.xls'), path)
+    with open(path, 'rb') as handle:
+        assert handle.read(4) == b'\xd0\xcf\x11\xe0'
+    return path
 
 
 def temp_env(directory):
@@ -827,16 +853,16 @@ def test_a_legacy_conversion_leaves_no_staging_directory(tmpdir):
     """The reproduction for D1: every .xls run left a converted copy of the
     whole workbook in the OS temp directory, and nothing ever removed it.
 
-    The fixture is a workbook written by openpyxl and named .xls.  The
-    extension is what sends the tool down the conversion path, and
-    LibreOffice reads the format from the content, so this exercises the
-    conversion exactly as a binary .xls would.
+    The fixture is a workbook written by openpyxl and saved as a binary .xls
+    by LibreOffice.  It used to be the openpyxl zip under an .xls name, which
+    the extension sent to the converter; the tool reads the bytes now, and
+    would read that zip directly.
     """
     binary = find_soffice()
     if binary is None:
         pytest.skip('no LibreOffice on this host to convert an .xls with')
     scratch = tmpdir.mkdir('scratch')
-    path = workbook(tmpdir, 'legacy.xls', grid)
+    path = binary_workbook(tmpdir, 'legacy.xls', grid)
     code, _, err = run('--soffice', binary, path, env=temp_env(scratch))
     assert code == 0, err
     tree = os.path.join(str(tmpdir), 'legacy')

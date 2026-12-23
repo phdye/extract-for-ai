@@ -16,8 +16,13 @@ Shared behavior is in `../option.md`.
     json key   workbooks
     config     .xlsx-extract.toml and the rest in ../config.md
 
-Anything whose name does not end in a native extension is handed to
-LibreOffice, so a misnamed file surfaces as exit 3 or 4 rather than 2.
+The first bytes choose the reader, not the name: a zip is read directly
+whatever it is called, and an OLE2 compound file goes to LibreOffice. A
+compound file holding `EncryptedPackage` is a password-protected workbook
+and exits 4 saying "encrypted"; one holding no `Workbook` or `Book` stream
+exits 4 too. Anything else whose name does not end in a native extension is
+handed to LibreOffice, so a misnamed file surfaces as exit 3 or 4 rather
+than 2.
 
 ## Its own options
 

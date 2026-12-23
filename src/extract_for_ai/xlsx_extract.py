@@ -883,12 +883,13 @@ def write_tree(destination, source, xlsx_path, workbook, sheets, options,
 
 
 def write_manifest(destination, source, workbook, sheets, assets, gaps,
-                   options, console):
+                   options, console, converted=None):
     # The libraries are named because an exception surface belongs to a
     # pinned release rather than to the format: a gap recorded here is
     # evidence about this openpyxl and no other.
     manifest = common.manifest_core(PROG, __version__, source, NATIVE, gaps,
-                                    BODY, libraries=("openpyxl",))
+                                    BODY, libraries=("openpyxl",),
+                                    converted=converted)
     entries = [
         {
             "number": sheet["number"],
@@ -977,6 +978,13 @@ def extract_one(source, options, console):
         raise SourceError(f"{source}: no such file")
     console.info(f"{os.path.basename(source)}")
 
+    # The bytes choose the reader where they and the extension disagree, and
+    # an encrypted package is refused here rather than converted.
+    container = common.office_container(source, "workbook",
+                                        ("Workbook", "Book"))
+    legacy = (container == "legacy"
+              or (container is None and not source.lower().endswith(NATIVE)))
+
     # Before the conversion and the two loads, so a current tree costs a
     # stat and a digest rather than a LibreOffice run.
     destination = os.path.join(
@@ -991,7 +999,7 @@ def extract_one(source, options, console):
     gaps = common.Gaps()
     with contextlib.ExitStack() as run_scope:
         xlsx_path = source
-        if not source.lower().endswith(NATIVE):
+        if legacy:
             # The converted workbook lives no longer than this run: it is
             # copied into the tree as source.xlsx before the scope closes.
             staging = run_scope.enter_context(
@@ -1012,9 +1020,17 @@ def extract_one(source, options, console):
         # Two loads, because openpyxl surrenders either the formulas or the
         # cached results and never both.  Neither reading alone is the
         # workbook.
+        # openpyxl refuses a path by its extension, so a workbook whose name
+        # disagrees with its bytes goes in as an open file.
+        def load(data_only):
+            if xlsx_path.lower().endswith(NATIVE):
+                return openpyxl.load_workbook(xlsx_path, data_only=data_only)
+            with open(xlsx_path, "rb") as handle:
+                return openpyxl.load_workbook(handle, data_only=data_only)
+
         try:
-            values = openpyxl.load_workbook(xlsx_path, data_only=True)
-            formulas = openpyxl.load_workbook(xlsx_path, data_only=False)
+            values = load(True)
+            formulas = load(False)
         except Exception as error:                            # noqa: BLE001
             raise SourceError(f"{source}: {error}", EXIT_PARSE)
 
@@ -1045,7 +1061,7 @@ def extract_one(source, options, console):
                             options, gaps, console)
 
     manifest = write_manifest(destination, source, values, sheets, assets,
-                              gaps, options, console)
+                              gaps, options, console, converted=legacy)
 
     hidden = manifest["workbook"]["hidden_sheets"]
     unevaluated = manifest["workbook"]["unevaluated_formulas"]

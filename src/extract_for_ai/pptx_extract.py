@@ -875,11 +875,12 @@ def write_tree(destination, source, pptx_path, presentation, slides, gaps,
 
 
 def write_manifest(destination, source, presentation, slides, assets, gaps,
-                   redact, console):
+                   redact, console, converted=None):
     # The library versions, because a gap belongs to the release that
     # refused the access and not to the format.
     manifest = common.manifest_core(PROG, __version__, source, NATIVE, gaps,
-                                    BODY, libraries=("python-pptx",))
+                                    BODY, libraries=("python-pptx",),
+                                    converted=converted)
     entries = [
         {
             "number": slide["number"],
@@ -925,6 +926,12 @@ def extract_one(source, options, console):
     extension = os.path.splitext(source)[1].lower()
     if extension not in (".ppt", ".pptx", ".potx"):
         raise SourceError(f"{source}: not a PowerPoint file", EXIT_USAGE)
+    # The bytes choose the reader where they and the extension disagree, and
+    # an encrypted package is refused here rather than converted.
+    container = common.office_container(source, "presentation",
+                                        ("PowerPoint Document",))
+    legacy = (container == "legacy"
+              or (container is None and extension == ".ppt"))
 
     parent = options.output or os.path.dirname(os.path.abspath(source))
     slug = common.slugify(os.path.splitext(os.path.basename(source))[0],
@@ -946,7 +953,7 @@ def extract_one(source, options, console):
                                options.force, console, BODY,
                                legacy=(LEGACY_MARKER,), noun="deck")
     pptx_path = os.path.join(destination, "source.pptx")
-    if extension == ".ppt":
+    if legacy:
         common.soffice_convert(source, pptx_path, "pptx",
                                find_soffice(options.soffice), console, PROG,
                                convert_timeout(options))
@@ -964,13 +971,14 @@ def extract_one(source, options, console):
     assets = write_tree(destination, source, pptx_path, presentation, slides,
                         gaps, console)
     manifest = write_manifest(destination, source, presentation, slides, assets,
-                              gaps, options.redact, console)
+                              gaps, options.redact, console,
+                              converted=legacy)
     # Only a deck LibreOffice converted is rewritten, and after the manifest,
     # whose figures come from the Presentation already in memory.  A native
     # deck is carried as the input's own bytes: re-zipping it made a copy
     # whose digest disagreed with source.sha256, and whose bytes followed
     # the running interpreter's zlib.
-    if extension == ".ppt":
+    if legacy:
         rewrite_package(pptx_path, options.redact, console)
     notes = sum(1 for slide in slides if slide["notes"])
     console.info(f"  {len(slides)} slides, {notes} with speaker notes, "

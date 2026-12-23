@@ -23,3 +23,4 @@ has to survive all three.
 | [0011](0011-the-excerpt-reads-past-furniture.md) | The excerpt reads past furniture, and stops at the next heading | 2026-09-18 |
 | [0012](0012-a-directory-the-caller-excludes.md) | A directory the caller excludes, on both commands | 2026-09-18 |
 | [0013](0013-what-a-document-is-about-is-read-not-matched.md) | What a document is about is read, not matched; the excerpt is a floor and the sidecar the ceiling | 2026-09-18 |
+| [0014](0014-the-bytes-choose-the-office-reader.md) | The bytes choose the Office reader, and an encrypted package is refused | 2026-12-23 |

@@ -15,6 +15,12 @@ Shared behavior is in `../option.md`; only this tool's own is here.
     json key   documents
     config     .docx-extract.toml and the rest in ../config.md
 
+The name must be a Word one; past that, the first bytes choose the reader.
+A zip is read directly, even named `.doc`, and an OLE2 compound file is
+converted, even named `.docx`. A compound file holding `EncryptedPackage`
+is a password-protected document and exits 4 saying "encrypted"; one
+holding no `WordDocument` stream exits 4 too.
+
 ## Its own options
 
     --keep-toc              keep the generated table of contents

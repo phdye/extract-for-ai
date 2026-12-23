@@ -15,6 +15,12 @@ Shared behavior is in `../option.md`.
     json key   decks
     config     .pptx-extract.toml and the rest in ../config.md
 
+The name must be a PowerPoint one; past that, the first bytes choose the
+reader. A zip is read directly, even named `.ppt`, and an OLE2 compound
+file is converted, even named `.pptx`. A compound file holding
+`EncryptedPackage` is a password-protected deck and exits 4 saying
+"encrypted"; one holding no `PowerPoint Document` stream exits 4 too.
+
 ## Its own options
 
     --max-slides N          stop after N slides  [default: 5000, 0 lifts it]

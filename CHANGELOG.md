@@ -14,6 +14,17 @@ keeps its meaning within a major version.
 
 ### Fixed
 
+- A password-protected `.xlsx`, `.docx` or `.pptx`, which Office writes as
+  an OLE2 compound file holding an `EncryptedPackage` stream, is refused
+  with exit 4 and a message saying "encrypted" and how to remove the
+  password. Under a legacy name (`.xls`, `.doc`, `.ppt`) it used to go to
+  LibreOffice and come back as a tree of ciphertext with exit 0 and no
+  gaps. A compound file holding none of the legacy format's content streams
+  is refused the same way. Decision 0014.
+- `xlsx-extract`, `docx-extract` and `pptx-extract` choose their reader from
+  the file's first bytes: a zip is read directly under a legacy name, and a
+  compound file is converted under an OOXML name instead of failing as "not
+  a zip file". `source.converted` follows the reader chosen.
 - `extract-for-ai-map` reads past a paragraph that ends in a colon -- `The
   purpose of this document is:` -- to the paragraph below it, instead of
   publishing the lead-in as the description. A colon with the rest of its

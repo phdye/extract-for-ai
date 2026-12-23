@@ -22,7 +22,7 @@ on disk.
 | 1 | The tool refused a directory it did not write, a library is missing, the tool itself is defective, or something unclassified failed | Read stderr. `--force`, or install the extra it named |
 | 2 | Bad option, bad boolean in the environment, no input given, `--output` is not a directory, or a wrong extension | Fix the command; nothing was written |
 | 3 | LibreOffice, an ODBC driver, Tesseract or its language model (`screencast-extract`, and `pdf-extract --ocr`), or one of `screencast-extract`'s other programs or weights files is needed and absent, or a conversion failed or overran | Install it, or point the tool's path option at it |
-| 4 | The file is what it claims and the parser could not read it | The document is damaged or encrypted with a real password |
+| 4 | The file is what it claims and the parser could not read it, or it is a password-protected Office file | The document is damaged, or encrypted: a message saying "encrypted" means remove the password in Office, save, and extract the saved copy |
 | 5 | The run was clean but the tree does not hold everything | Read the manifest's `gaps`; see `../api/tree/gap.md` |
 
 ## The three that get confused
@@ -34,6 +34,12 @@ that is not what it claims. Only `docx-extract`, `pptx-extract` and
 `screencast-extract` check the extension; the other four decide from content
 or hand the file to a converter, so a wrong extension there surfaces as 3 or
 4 instead.
+
+**4, never 0, for an encrypted Office file.** `xlsx-extract`,
+`docx-extract` and `pptx-extract` read a file's first bytes before choosing
+a reader, and refuse a compound file holding `EncryptedPackage` under any
+name. It is not a gap: no part of the document can be read, so there is
+nothing for a tree to hold.
 
 **3 rather than 1** when a converter is missing. A caller reading 1 goes
 looking for a defect in the document; a caller reading 3 installs
