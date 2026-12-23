@@ -16,8 +16,8 @@ uses: grey, inverted when dark, enlarged with Lanczos.
 - Twelve lines of the kinds a captured desktop shows (amounts, identifiers,
   SQL, a URL, a status bar, the `lIl1 O0o` confusables), drawn in Segoe UI,
   Calibri, Consolas and Arial at 11, 13 and 15 pixels, light and dark: 24
-  stills. The private capture measured for the screencast tool set body
-  text inside that range.
+  stills. That range was set from the body text of a recording that is not
+  part of this repository.
 - Each still encoded as 30 frames of H.264 at CRF 30 with temporal noise,
   so that frames differ the way a compressed capture's do, then cut back to
   PNG.
@@ -91,7 +91,8 @@ the committed transcript was reproduced by a second run.
 Real captures. Everything here is synthesized. The noise that makes frames
 differ is not a cursor, a scroll or an animation, which is what makes real
 frames of one state differ; the tie in frame choice may not survive them.
-No ground truth exists for that private capture, so it was not scored.
+The recording that set the body-size range is not part of this repository,
+and no ground truth for it exists here, so it was not scored.
 
 The model-set tie is on this material only: short lines of UI and document
 text in four Windows fonts. Other scripts, other languages and other fonts

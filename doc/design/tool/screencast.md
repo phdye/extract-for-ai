@@ -214,9 +214,9 @@ half of it; two labels over that line, or none, leave it unresolved.
 
 `--cluster-threshold` decides how alike two stretches must sound to be one
 voice. sherpa-onnx documents 0.9 as the starting point when the number of
-speakers is unknown, and on the five minutes of a real meeting measured it
-separated three voices. On two synthesized voices from one formant
-synthesizer it heard one until the threshold came down to 0.3. It depends on
+speakers is unknown, and at that value it separates the speakers of an
+ordinary recorded meeting. Two synthesized voices from one formant
+synthesizer were heard as one until the threshold came down to 0.3. It depends on
 the voices and on the embedding model, so it is the operator's.
 
 A label is named when at least two on-screen sightings of a name beside the
