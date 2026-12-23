@@ -479,8 +479,9 @@ original pyannote weights are gated; the ONNX export sherpa-onnx publishes
 is not, and it is the one used. That closes the last open question.
 
 **2026-09-15, the cluster threshold.** An option, `--cluster-threshold`,
-default 0.9. A high threshold separated several voices in a real meeting and
-heard one voice in two synthesized ones, which separate at 0.3. The value
+default 0.9. sherpa-onnx documents 0.9 as the starting point, and at that
+value it separates the speakers of an ordinary recorded meeting, while two
+synthesized voices were heard as one until 0.3. The value
 depends on the voices, so it is the operator's. Tier 6 "flexibility": it
 costs nothing secured above. The speaker cases pass 0.3 and say why.
 
