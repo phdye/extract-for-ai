@@ -25,4 +25,8 @@ openpyxl==3.1.5
 # read OCR text are held to their contracts over arbitrary input, not just
 # the examples somebody thought of.  Missing, that module fails to collect,
 # which is the loud outcome the openpyxl note above asks for.
-hypothesis==6.168.0
+#
+# Pinned to the newest release with a wheel for the supported interpreters.
+# Every release from 6.156.3 on has no wheel pip will take for Cygwin's
+# python3 3.12, and 6.168.0 failed to build from source there (maturin).
+hypothesis==6.155.7
